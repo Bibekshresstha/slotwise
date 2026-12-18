@@ -1,0 +1,344 @@
+/* Landing page scenes. Static (no JS, reduced motion) = the settled composition.
+   CSS keyframes run the first-paint assembly; the lazy GSAP layer adds scroll and pointer. */
+
+/* In the components layer so Tailwind utilities (bg-ink, text-*) can still override. */
+@layer components {
+/* ---------- Hero headline: pre-split masked lines that snap up from first paint ---------- */
+.hero-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.hero-line > span {
+  display: block;
+  animation: line-snap 820ms var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes line-snap {
+  from {
+    transform: translateY(46%);
+  }
+}
+
+/* ---------- Hero 3D product shot ---------- */
+.hero-stage {
+  position: relative;
+  aspect-ratio: 1.06 / 1;
+  perspective: 1900px;
+  perspective-origin: 62% 28%;
+  font-size: 12.5px;
+}
+.hero-tilt,
+.hero-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.hero-tilt {
+  /* Unitless so GSAP's quickTo can drive them directly. */
+  transform: rotateX(calc(var(--tilt-x, 0) * 1deg)) rotateY(calc(var(--tilt-y, 0) * 1deg));
+}
+.hero-rig {
+  --rx: 17deg;
+  --ry: -19deg;
+  --flat: 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+.hero-slot {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, var(--z));
+  animation: plane-in var(--dur, 0.95s) var(--ease, var(--ease-expo)) var(--delay, 0s) both;
+}
+@keyframes plane-in {
+  from {
+    transform: translate3d(var(--fx, 0px), var(--fy, 28px), calc(var(--z) + var(--fz, -200px)));
+  }
+}
+.hero-plane {
+  transform: translateZ(calc(var(--z) * -1 * var(--flat)));
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 0 rgb(17 24 39 / 0.04),
+    0 0 0 1px rgb(17 24 39 / 0.06),
+    0 var(--sh, 24px) calc(var(--sh, 24px) * 2) calc(var(--sh, 24px) * -0.6) rgb(17 24 39 / 0.28);
+}
+.slot-desk {
+  --z: -110px;
+  --fz: -120px;
+  --fy: 0px;
+  --delay: 0.04s;
+  --dur: 1.1s;
+  left: 7%;
+  top: 9%;
+  width: 88%;
+  height: 84%;
+}
+.slot-day {
+  --z: 30px;
+  --fz: -220px;
+  --fy: 34px;
+  --delay: 0.12s;
+  --sh: 26px;
+  left: 35%;
+  top: 3%;
+  width: 60%;
+}
+.slot-book {
+  --z: 120px;
+  --fz: -260px;
+  --fx: -26px;
+  --fy: 22px;
+  --delay: 0.22s;
+  --dur: 0.85s;
+  --ease: var(--ease-power3);
+  --sh: 34px;
+  left: 1%;
+  top: 25%;
+  width: 42%;
+}
+.slot-toast {
+  --z: 200px;
+  --fz: 140px;
+  --fy: -18px;
+  --delay: 1.12s;
+  --dur: 0.6s;
+  --sh: 40px;
+  left: 27%;
+  top: 80%;
+  width: 54%;
+}
+/* Fade the leaf plane, never the preserve-3d slot (opacity on a 3D group flattens it in Safari). */
+.slot-toast > .hero-plane {
+  animation: toast-fade 0.6s linear 1.12s both;
+}
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+@media (max-width: 1023px) {
+  .hero-stage {
+    aspect-ratio: 0.84 / 1;
+    perspective: 1300px;
+    perspective-origin: 55% 20%;
+    font-size: 11px;
+  }
+  .hero-rig {
+    --rx: 15deg;
+    --ry: -7deg;
+  }
+  .slot-desk {
+    left: 3%;
+    top: 7%;
+    width: 94%;
+    height: 86%;
+  }
+  .slot-day {
+    left: 18%;
+    top: 0%;
+    width: 80%;
+  }
+  .slot-book {
+    left: 2%;
+    top: 49%;
+    width: 55%;
+  }
+  .slot-toast {
+    left: 37%;
+    top: 82%;
+    width: 61%;
+  }
+}
+
+/* The week grid on the back plane: the calendar everything snaps to. */
+.hero-desk {
+  height: 100%;
+  background-color: var(--color-juniper);
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: calc(100% / 7) 100%, 100% 12.5%;
+  border-radius: 18px;
+  box-shadow: 0 50px 90px -40px rgb(22 69 54 / 0.65);
+}
+
+/* The 2:30 slot on the booking card is chosen shortly after the planes settle. */
+.hero-pick {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  animation: pick-text 1ms linear 0.98s both;
+}
+.hero-pick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-juniper);
+  transform-origin: left center;
+  animation: pick-fill 300ms var(--ease-expo) 0.95s both;
+}
+@keyframes pick-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pick-text {
+  from {
+    color: var(--color-ink);
+  }
+  to {
+    color: #fff;
+  }
+}
+/* …and lands in the owner's day view. */
+.hero-new {
+  animation: new-row 520ms var(--ease-expo) 1.05s both;
+}
+@keyframes new-row {
+  from {
+    clip-path: inset(0 100% 0 0 round 6px);
+    transform: translateX(-10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 6px);
+  }
+}
+
+/* ---------- "No double booking" race ---------- */
+/* Layout and colours live here (not in utilities) so the step states below can override them. */
+.race-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.race-steps h3 {
+  color: var(--color-ink);
+}
+.race-steps h3 span {
+  color: var(--color-ink-subtle);
+}
+.race-steps p {
+  color: var(--color-ink-muted);
+}
+/* Full-viewport only while pinned; the static version flows normally. */
+@media (min-width: 1024px) {
+  .race.is-animated .race-pin {
+    min-height: 100svh;
+  }
+}
+.race-steps li,
+.race-steps li * {
+  transition:
+    color 240ms var(--ease-power3),
+    opacity 240ms var(--ease-power3);
+}
+/* Inactive steps stay readable (#6b7280 is 4.8:1 on white); the active one turns to full ink. */
+.race.is-animated .race-steps li,
+.race.is-animated .race-steps li * {
+  color: var(--color-ink-subtle);
+}
+.race.is-animated[data-step='1'] .race-steps li:nth-child(1) h3,
+.race.is-animated[data-step='2'] .race-steps li:nth-child(2) h3,
+.race.is-animated[data-step='3'] .race-steps li:nth-child(3) h3,
+.race.is-animated[data-step='4'] .race-steps li:nth-child(4) h3 {
+  color: var(--color-ink);
+}
+.race.is-animated[data-step='1'] .race-steps li:nth-child(1) p,
+.race.is-animated[data-step='2'] .race-steps li:nth-child(2) p,
+.race.is-animated[data-step='3'] .race-steps li:nth-child(3) p,
+.race.is-animated[data-step='4'] .race-steps li:nth-child(4) p {
+  color: var(--color-ink-muted);
+}
+.race-steps li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-line);
+}
+.race.is-animated[data-step='1'] .race-steps li:nth-child(1)::before,
+.race.is-animated[data-step='2'] .race-steps li:nth-child(2)::before,
+.race.is-animated[data-step='3'] .race-steps li:nth-child(3)::before,
+.race.is-animated[data-step='4'] .race-steps li:nth-child(4)::before {
+  background: var(--color-amber);
+}
+@media (max-width: 1023px) {
+  /* While pinned on a phone, captions share one spot and cross-fade (no layout shift). */
+  .race.is-animated .race-steps {
+    display: grid;
+  }
+  .race.is-animated .race-steps li {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+  .race.is-animated[data-step='1'] .race-steps li:nth-child(1),
+  .race.is-animated[data-step='2'] .race-steps li:nth-child(2),
+  .race.is-animated[data-step='3'] .race-steps li:nth-child(3),
+  .race.is-animated[data-step='4'] .race-steps li:nth-child(4) {
+    opacity: 1;
+  }
+}
+.race-packet {
+  display: none;
+}
+.race.is-animated .race-packet {
+  display: flex;
+}
+.lock-cell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+.lock-cell[data-buffer] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, rgb(17 24 39 / 0.07) 3px 6px);
+}
+.lock-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-juniper);
+  transform-origin: left center;
+}
+.lock-cell[data-buffer] .lock-fill {
+  background: var(--color-juniper-dark);
+}
+
+/* ---------- "How the slot engine thinks" ---------- */
+.engine-track {
+  position: relative;
+  height: 1.75rem;
+  border-radius: 6px;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.engine-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+}
+.engine-cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(180 35 24 / 0.16) 4px 8px);
+  box-shadow: inset 0 0 0 1px rgb(180 35 24 / 0.25);
+}
+.hatch-off {
+  background-color: #f3f1ec;
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(17 24 39 / 0.12) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+}

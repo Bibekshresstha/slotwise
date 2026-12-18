@@ -1,0 +1,267 @@
+@import 'tailwindcss' source('.');
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+/* Arial tuned to Plus Jakarta Sans metrics (measured in Chromium), so text wraps the same
+   before and after the web font loads and the swap causes no layout shift. */
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 100 650;
+  size-adjust: 105.78%;
+  ascent-override: 98.32%;
+  descent-override: 20.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 651 900;
+  size-adjust: 101.67%;
+  ascent-override: 102.29%;
+  descent-override: 21.64%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', 'Jakarta Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #111827;
+  --color-ink-muted: #4b5563;
+  --color-ink-subtle: #6b7280;
+  --color-line: #e5e3dc;
+  --color-line-strong: #cfccc2;
+  --color-juniper: #1f5f4a;
+  --color-juniper-dark: #164536;
+  --color-juniper-tint: #e7f0eb;
+  --color-juniper-soft: #cfe1d7;
+  --color-amber: #f2a93b;
+  --color-amber-tint: #fdf2de;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdecea;
+  --color-success: #12643f;
+
+  --radius-surface: 0.75rem;
+  --radius-control: 0.5rem;
+
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01' on;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-juniper);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  ::selection {
+    background: var(--color-juniper-soft);
+  }
+  dialog::backdrop {
+    background: rgb(17 24 39 / 0.45);
+  }
+}
+
+@layer components {
+  .surface {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-surface);
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+}
+
+/* ---------- Motion system: "time snapping into place" ----------
+   One family of crisp ease-outs (GSAP's expo.out and power3.out), short durations, and
+   movement along the grid. Everything here is CSS so it runs from first paint with no JS. */
+@layer components {
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-power2: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Booking flow: steps slide in the direction of travel. */
+@keyframes step-forward {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes step-back {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+}
+.step-forward {
+  animation: step-forward 280ms var(--ease-power3) both;
+}
+.step-back {
+  animation: step-back 280ms var(--ease-power3) both;
+}
+
+/* Slots arrive row by row when a date is chosen. */
+@keyframes slot-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+.slot-in {
+  animation: slot-in 360ms var(--ease-expo) both;
+  animation-delay: calc(var(--row, 0) * 45ms + var(--group, 0) * 70ms);
+}
+
+/* A chosen slot fills from the left, like a block of time being claimed. */
+.slot-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.slot-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-juniper);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.slot-fill[aria-pressed='true']::before,
+.slot-fill.is-filling::before {
+  transform: scaleX(1);
+  transition: transform 180ms var(--ease-expo);
+}
+.slot-fill.is-filling {
+  color: #fff;
+  border-color: var(--color-juniper);
+  transition: color 120ms linear;
+}
+
+/* Confirmation: the check draws itself and the ticket drops into place. */
+@keyframes check-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes ticket-drop {
+  from {
+    transform: translateY(-36px) rotate(-1.2deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.check-pop {
+  animation: check-pop 420ms var(--ease-expo) both;
+}
+.check-draw {
+  stroke-dasharray: 24;
+  animation: check-draw 360ms var(--ease-power3) 160ms both;
+}
+.ticket-drop {
+  animation: ticket-drop 640ms var(--ease-expo) 120ms both;
+}
+
+/* Dashboard: the drawer slides in and its rows follow in a short stagger. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes modal-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+dialog.is-drawer[open] {
+  animation: drawer-in 340ms var(--ease-expo);
+}
+dialog.is-modal[open] {
+  animation: modal-in 240ms var(--ease-power3);
+}
+.stagger-in > * {
+  animation: rise-in 360ms var(--ease-expo) both;
+}
+.stagger-in > :nth-child(2) { animation-delay: 30ms; }
+.stagger-in > :nth-child(3) { animation-delay: 60ms; }
+.stagger-in > :nth-child(4) { animation-delay: 90ms; }
+.stagger-in > :nth-child(5) { animation-delay: 120ms; }
+.stagger-in > :nth-child(6) { animation-delay: 150ms; }
+.stagger-in > :nth-child(7) { animation-delay: 180ms; }
+.stagger-in > :nth-child(n + 8) { animation-delay: 210ms; }
+
+/* The "now" marker breathes so the eye finds it; static under reduced motion. */
+@keyframes now-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.now-pulse {
+  position: relative;
+}
+.now-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--color-amber);
+  animation: now-ring 2.4s var(--ease-power2) infinite;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-pulse::after {
+    display: none;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
