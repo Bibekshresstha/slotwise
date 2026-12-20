@@ -135,12 +135,12 @@ Vitest runs 82 tests against one in-memory MongoDB replica set (transactions nee
 
 ## Lighthouse
 
-Mobile, on the production build served locally (`npm run build && npm start`). **Local numbers, to be re-measured on the live URL.**
+Mobile, Lighthouse CLI against the live site (https://slotwise-sthbibek.vercel.app) with MongoDB Atlas connected and the motion layer on, December 2026.
 
 | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS |
 | --- | --- | --- | --- | --- | --- | --- |
-| Landing `/` | 100 | 100 | 100 | 100 | 1.1 s | 0 |
-| Booking page `/b/juniper-demo` | 100 (median of 3; one run 85) | 100 | 100 | 100 | 1.1 s | 0 |
+| Landing `/` | 100 | 100 | 100 | 100 | 0.9 s | 0 |
+| Booking page `/b/juniper-demo` | 99 | 100 | 100 | 100 | 2.0 s | 0 |
 
 Two fixes made these hold. A fallback font face (Arial with `size-adjust` and ascent overrides measured against Plus Jakarta Sans) means the web font swap no longer reflows the hero. Route loaders start the booking page's API request while its code chunk downloads, rather than after.
 
