@@ -84,8 +84,18 @@ test('the date picker and time slots work with the keyboard alone', async ({ pag
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator(`[data-date="${weekLater}"]`)).toBeFocused();
+  // The demo calendar has closed and fully booked days that move with the real date,
+  // so walk right (keyboard only) to the first open day from a week ahead.
+  let picked = weekLater;
+  for (let step = 0; step < 14; step++) {
+    const focused = page.locator(`[data-date="${picked}"]`);
+    if ((await focused.getAttribute('aria-disabled')) !== 'true') break;
+    await page.keyboard.press('ArrowRight');
+    picked = new Date(Date.parse(`${picked}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    await expect(page.locator(`[data-date="${picked}"]`)).toBeFocused();
+  }
   await page.keyboard.press('Enter');
-  await expect(page.locator(`[data-date="${weekLater}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-date="${picked}"]`)).toHaveAttribute('aria-pressed', 'true');
 
   const firstTime = page.locator('section[aria-label*="times on"] button').first();
   await firstTime.focus();
