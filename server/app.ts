@@ -57,8 +57,11 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     code = 'PAYLOAD_TOO_LARGE';
     message = 'The request body is too large.';
   } else if (err instanceof ConfigError) {
+    // A missing setting (in practice: no database connected yet) is an outage,
+    // not a crash, so say what is going on in words a visitor understands.
+    status = 503;
     code = 'CONFIG_ERROR';
-    message = 'The server is not configured correctly.';
+    message = "The live demo's database isn't connected right now, so the demo is paused. The full code is on GitHub.";
   } else if (/ServerSelectionError|MongoNetworkError/.test(err?.name ?? '')) {
     status = 503;
     code = 'DB_UNAVAILABLE';
