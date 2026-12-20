@@ -1,6 +1,15 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { WEEKDAY_LONG, WEEKDAY_SHORT, addDays, addMonths, formatPlainDate, monthGrid, startOfMonth, weekday } from '../../lib/dates';
-import { plural } from '../../lib/format';
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  WEEKDAY_LONG,
+  WEEKDAY_SHORT,
+  addDays,
+  addMonths,
+  formatPlainDate,
+  monthGrid,
+  startOfMonth,
+  weekday,
+} from "../../lib/dates";
+import { plural } from "../../lib/format";
 
 interface DatePickerProps {
   month: string; // any date in the visible month
@@ -20,10 +29,22 @@ interface DatePickerProps {
  * day and week, Home/End by week, Page Up/Down by month. Unavailable days stay focusable
  * (so arrow navigation never jumps) but cannot be chosen.
  */
-export function DatePicker({ month, onMonthChange, selected, onSelect, counts, minDate, maxDate, loading, label = 'Choose a date' }: DatePickerProps) {
+export function DatePicker({
+  month,
+  onMonthChange,
+  selected,
+  onSelect,
+  counts,
+  minDate,
+  maxDate,
+  loading,
+  label = "Choose a date",
+}: DatePickerProps) {
   const weeks = monthGrid(month);
   const monthStart = startOfMonth(month);
-  const [focusDate, setFocusDate] = useState<string>(() => selected ?? firstUsable(monthStart));
+  const [focusDate, setFocusDate] = useState<string>(
+    () => selected ?? firstUsable(monthStart),
+  );
   const grid = useRef<HTMLTableElement>(null);
   const wantFocus = useRef(false);
 
@@ -33,13 +54,20 @@ export function DatePicker({ month, onMonthChange, selected, onSelect, counts, m
   }
 
   // The roving tab stop always sits inside the visible month.
-  const inMonth = (d: string | null) => d !== null && d.slice(0, 7) === monthStart.slice(0, 7);
-  const tabStop = inMonth(focusDate) ? focusDate : inMonth(selected) ? selected! : firstUsable(monthStart);
+  const inMonth = (d: string | null) =>
+    d !== null && d.slice(0, 7) === monthStart.slice(0, 7);
+  const tabStop = inMonth(focusDate)
+    ? focusDate
+    : inMonth(selected)
+      ? selected!
+      : firstUsable(monthStart);
 
   useEffect(() => {
     if (!wantFocus.current) return;
     wantFocus.current = false;
-    grid.current?.querySelector<HTMLButtonElement>(`[data-date="${focusDate}"]`)?.focus();
+    grid.current
+      ?.querySelector<HTMLButtonElement>(`[data-date="${focusDate}"]`)
+      ?.focus();
   }, [focusDate, monthStart]);
 
   const canPrev = addMonths(monthStart, -1) >= startOfMonth(minDate);
@@ -49,7 +77,8 @@ export function DatePicker({ month, onMonthChange, selected, onSelect, counts, m
     if (to < startOfMonth(minDate) || to > maxDate) return;
     wantFocus.current = true;
     setFocusDate(to);
-    if (to.slice(0, 7) !== monthStart.slice(0, 7)) onMonthChange(startOfMonth(to));
+    if (to.slice(0, 7) !== monthStart.slice(0, 7))
+      onMonthChange(startOfMonth(to));
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>, date: string) {
@@ -69,7 +98,7 @@ export function DatePicker({ month, onMonthChange, selected, onSelect, counts, m
     move(next());
   }
 
-  const title = formatPlainDate(monthStart, { month: 'long', year: 'numeric' });
+  const title = formatPlainDate(monthStart, { month: "long", year: "numeric" });
 
   return (
     <div>
@@ -78,16 +107,37 @@ export function DatePicker({ month, onMonthChange, selected, onSelect, counts, m
           {title}
         </h3>
         <div className="flex gap-1">
-          <MonthButton label="Previous month" disabled={!canPrev} onClick={() => onMonthChange(addMonths(monthStart, -1))} dir="prev" />
-          <MonthButton label="Next month" disabled={!canNext} onClick={() => onMonthChange(addMonths(monthStart, 1))} dir="next" />
+          <MonthButton
+            label="Previous month"
+            disabled={!canPrev}
+            onClick={() => onMonthChange(addMonths(monthStart, -1))}
+            dir="prev"
+          />
+          <MonthButton
+            label="Next month"
+            disabled={!canNext}
+            onClick={() => onMonthChange(addMonths(monthStart, 1))}
+            dir="next"
+          />
         </div>
       </div>
-      <table ref={grid} role="grid" aria-labelledby="month-title" aria-describedby="date-help" className="w-full table-fixed border-separate border-spacing-1">
+      <table
+        ref={grid}
+        role="grid"
+        aria-labelledby="month-title"
+        aria-describedby="date-help"
+        className="w-full table-fixed border-separate border-spacing-1"
+      >
         <caption className="sr-only">{label}</caption>
         <thead>
           <tr>
             {WEEKDAY_SHORT.map((d, i) => (
-              <th key={d} scope="col" abbr={WEEKDAY_LONG[i]} className="pb-1 text-center text-xs font-semibold text-ink-subtle">
+              <th
+                key={d}
+                scope="col"
+                abbr={WEEKDAY_LONG[i]}
+                className="pb-1 text-center text-xs font-semibold text-ink-subtle"
+              >
                 {d}
               </th>
             ))}
@@ -131,7 +181,7 @@ export function DatePicker({ month, onMonthChange, selected, onSelect, counts, m
 function clampDay(target: string, from: string) {
   const day = Number(from.slice(8, 10));
   const max = monthGrid(target).flat().filter(Boolean).length;
-  return `${target.slice(0, 8)}${String(Math.min(day, max)).padStart(2, '0')}`;
+  return `${target.slice(0, 8)}${String(Math.min(day, max)).padStart(2, "0")}`;
 }
 
 function DayButton(props: {
@@ -146,8 +196,18 @@ function DayButton(props: {
 }) {
   const { date, count, inRange, loading, selected, tabbable } = props;
   const available = inRange && count > 0;
-  const long = formatPlainDate(date, { weekday: 'long', month: 'long', day: 'numeric' });
-  const status = !inRange ? 'not bookable' : loading ? 'checking times' : available ? plural(count, 'time') + ' available' : 'fully booked or closed';
+  const long = formatPlainDate(date, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+  const status = !inRange
+    ? "not bookable"
+    : loading
+      ? "checking times"
+      : available
+        ? plural(count, "time") + " available"
+        : "fully booked or closed";
   return (
     <button
       type="button"
@@ -156,23 +216,42 @@ function DayButton(props: {
       aria-pressed={selected}
       aria-disabled={!available || undefined}
       aria-label={`${long}, ${status}`}
+      data-loading={(inRange && loading) || undefined}
       onClick={() => available && props.onSelect()}
       onKeyDown={props.onKeyDown}
       className={`relative flex h-12 w-full flex-col items-center justify-center rounded-[var(--radius-control)] text-[0.9375rem] font-semibold tabular-nums transition-colors sm:h-13 ${
         selected
-          ? 'bg-juniper text-white'
+          ? "bg-juniper text-white"
           : available
-            ? 'bg-juniper-tint text-juniper hover:bg-juniper-soft'
-            : 'cursor-default text-ink-subtle/70 line-through decoration-ink-subtle/40'
+            ? "bg-juniper-tint text-juniper hover:bg-juniper-soft"
+            : inRange && loading
+              ? // Still checking: neutral, never struck through as if closed.
+                "cursor-progress bg-ink/[0.04] text-ink-subtle motion-safe:animate-pulse"
+              : "cursor-default text-ink-subtle/70 line-through decoration-ink-subtle/40"
       }`}
     >
       {Number(date.slice(8, 10))}
-      {available && !selected && <span className="absolute bottom-1.5 size-1 rounded-full bg-juniper" aria-hidden="true" />}
+      {available && !selected && (
+        <span
+          className="absolute bottom-1.5 size-1 rounded-full bg-juniper"
+          aria-hidden="true"
+        />
+      )}
     </button>
   );
 }
 
-function MonthButton({ label, disabled, onClick, dir }: { label: string; disabled: boolean; onClick: () => void; dir: 'prev' | 'next' }) {
+function MonthButton({
+  label,
+  disabled,
+  onClick,
+  dir,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  dir: "prev" | "next";
+}) {
   return (
     <button
       type="button"
@@ -182,7 +261,18 @@ function MonthButton({ label, disabled, onClick, dir }: { label: string; disable
       className="grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-ink hover:bg-canvas disabled:opacity-35"
     >
       <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
-        <path d={dir === 'prev' ? 'M12.5 4.5L7 10l5.5 5.5' : 'M7.5 4.5L13 10l-5.5 5.5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d={
+            dir === "prev"
+              ? "M12.5 4.5L7 10l5.5 5.5"
+              : "M7.5 4.5L13 10l-5.5 5.5"
+          }
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );
